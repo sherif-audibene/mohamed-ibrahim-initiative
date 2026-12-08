@@ -121,14 +121,20 @@
       feedback.textContent = dict.formSending;
       feedback.className = 'form-feedback';
 
-      // ponytail: FormSubmit relays to info@ — no backend needed on a static host.
-      fetch('https://formsubmit.co/ajax/info@mohamedibrahiminitiative.org', {
+      // ponytail: Web3Forms relays to info@ — no backend needed on a static host.
+      // The access key is public by design (it only allows sending to the inbox it was issued for).
+      fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ name, email, _subject: subject, message, _captcha: 'false' })
+        body: JSON.stringify({
+          access_key: '63ff8dd9-0173-42e2-8a58-24e0f6d80b53',
+          from_name: 'Mohamed Ibrahim Initiative website',
+          subject, name, email, message
+        })
       })
-        .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(() => {
+        .then(r => r.json())
+        .then(res => {
+          if (!res.success) throw new Error(res.message);
           feedback.textContent = dict.formSuccess;
           feedback.className = 'form-feedback success';
           form.reset();
